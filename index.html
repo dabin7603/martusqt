@@ -574,12 +574,27 @@
 
                             <div>
                             <div id="manage-mode-bulk" class="space-y-3">
-                                <div class="text-xs text-stone-500 leading-relaxed">
-                                    한 줄에 하루 분량씩 붙여넣으세요. (하루 분량은 엔터 없이 한 줄로)<br>
-                                    <code class="text-[11px] bg-stone-100 text-sage-800 font-semibold px-2 py-0.5 rounded-md mt-1.5 inline-block">YYYY-MM-DD | 성경본문 | 제목 | 내용(선택)</code>
+                                <div id="bulk-start-date-row" class="hidden flex items-center justify-between gap-2 bg-warm-50/80 border border-warm-100 rounded-xl px-3 py-2">
+                                    <label for="bulk-start-date" class="text-xs font-bold text-warm-700 shrink-0">시작 날짜 (하루 1장씩)</label>
+                                    <input type="date" id="bulk-start-date" class="px-2.5 py-1.5 rounded-lg bg-white border border-warm-200/80 text-xs font-semibold text-stone-700 focus:outline-none focus:border-sage-600">
                                 </div>
-                                <textarea id="bulk-passages-input" rows="5"
-                                    placeholder="2026-12-21 | 시편 23:1-6 | 여호와는 나의 목자 | 1 여호와는 나의 목자시니..."
+                                <div id="bulk-guide-qt" class="text-xs text-stone-500 leading-relaxed">
+                                    날짜 줄 아래에 절마다 줄바꿈하여 여러 날을 한 번에 등록할 수 있습니다.<br>
+                                    <code class="text-[11px] bg-stone-100 text-sage-800 font-semibold px-2 py-0.5 rounded-md mt-1.5 inline-block">YYYY-MM-DD | 성경본문 | 제목</code>
+                                </div>
+                                <div id="bulk-guide-word" class="hidden text-xs text-stone-500 leading-relaxed space-y-1">
+                                    <p>장 이름(예: <code class="text-[11px] bg-stone-100 text-sage-800 font-semibold px-1.5 py-0.5 rounded">마태복음 13장</code> 또는 <code class="text-[11px] bg-stone-100 text-sage-800 font-semibold px-1.5 py-0.5 rounded"># 마태복음 13장</code>) 아래에 구절을 <strong>줄바꿈 그대로</strong> 붙여넣으면 시작 날짜부터 하루 1장씩 자동 등록됩니다.</p>
+                                    <p class="text-[11px] text-stone-400">· 날짜 직접 지정도 가능: <code class="bg-stone-100 text-stone-600 px-1.5 py-0.5 rounded">2026-12-21 | 마태복음 13장</code></p>
+                                </div>
+                                <div class="flex items-center justify-end">
+                                    <input type="file" id="bulk-file-input" accept=".txt,text/plain" class="hidden">
+                                    <button type="button" id="bulk-file-btn"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 active:scale-95 text-stone-700 text-xs font-bold transition">
+                                        <span>📄 .txt 파일 불러오기</span>
+                                    </button>
+                                </div>
+                                <textarea id="bulk-passages-input" rows="8"
+                                    placeholder="2026-12-21 | 시편 23:1-6 | 여호와는 나의 목자&#10;1 여호와는 나의 목자시니...&#10;2 그가 나를 푸른 풀밭에..."
                                     class="w-full p-3.5 rounded-2xl bg-stone-50 border border-stone-200 font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-sage-600/30 focus:border-sage-600 focus:bg-white transition"></textarea>
                                 <button type="button" id="bulk-passages-save-btn"
                                     class="w-full py-3 rounded-2xl bg-sage-600 hover:bg-sage-700 active:scale-[0.98] text-white text-sm font-bold shadow-sm transition">
@@ -596,7 +611,7 @@
                                     <label class="block text-xs font-semibold text-stone-600 mb-1">성경 본문 범위</label>
                                     <input type="text" id="sp-ref" required placeholder="예: 시편 23:1-6" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 focus:outline-none focus:border-sage-600">
                                 </div>
-                                <div>
+                                <div id="sp-title-group">
                                     <label class="block text-xs font-semibold text-stone-600 mb-1">제목</label>
                                     <input type="text" id="sp-title" required placeholder="예: 여호와는 나의 목자" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 focus:outline-none focus:border-sage-600">
                                 </div>
@@ -1169,10 +1184,28 @@
             renderStatusTab();
         };
 
+        function updateAdminPassageFormUI() {
+            const isWord = state.adminPassageCategory === 'word';
+            $('sp-title-group').classList.toggle('hidden', isWord);
+            $('sp-title').required = !isWord;
+            $('sp-ref').placeholder = isWord ? '예: 마태복음 13장' : '예: 시편 23:1-6';
+            $('sp-body').placeholder = isWord
+                ? '1절부터 마지막 절까지 본문을 입력하세요. (줄바꿈 유지)'
+                : '본문 구절이나 메모를 입력하세요.';
+            $('bulk-start-date-row').classList.toggle('hidden', !isWord);
+            if (!$('bulk-start-date').value) $('bulk-start-date').value = getLocalDateString();
+            $('bulk-guide-qt').classList.toggle('hidden', isWord);
+            $('bulk-guide-word').classList.toggle('hidden', !isWord);
+            $('bulk-passages-input').placeholder = isWord
+                ? '마태복음 13장\n1 그 날 예수께서 집에서 나가사...\n2 큰 무리가 그에게로 모여들거늘...\n\n마태복음 14장\n1 그 때에 분봉 왕 헤롯이...'
+                : '2026-12-21 | 시편 23:1-6 | 여호와는 나의 목자\n1 여호와는 나의 목자시니...\n2 그가 나를 푸른 풀밭에...';
+        }
+
         window.setAdminPassageCategory = (cat) => {
             state.adminPassageCategory = cat;
             $('btn-admin-cat-qt').className = `py-2 rounded-xl text-xs transition ${cat === 'qt' ? TAB_ACTIVE : TAB_IDLE}`;
             $('btn-admin-cat-word').className = `py-2 rounded-xl text-xs transition ${cat === 'word' ? TAB_ACTIVE : TAB_IDLE}`;
+            updateAdminPassageFormUI();
             renderAdminPassageList();
         };
 
@@ -1623,14 +1656,15 @@
 
             const passage = state.wordPassages[targetDate];
             if (passage) {
-                $('word-passage-title').textContent = passage.title;
-                $('word-passage-ref').textContent = passage.reference;
+                $('word-passage-ref').classList.add('hidden');
+                $('word-passage-title').textContent = passage.reference || passage.title || formatShortKoreanDate(targetDate);
                 $('word-passage-body').textContent = passage.body?.trim()
                     ? passage.body
                     : "오늘의 말씀 분량을 읽고 완료 버튼을 눌러주세요.";
             } else {
-                $('word-passage-title').textContent = "이 날짜의 말씀 분량이 아직 등록되지 않았어요";
+                $('word-passage-ref').classList.remove('hidden');
                 $('word-passage-ref').textContent = formatShortKoreanDate(targetDate);
+                $('word-passage-title').textContent = "이 날짜의 말씀 분량이 아직 등록되지 않았어요";
                 $('word-passage-body').textContent = "관리자 메뉴에서 오늘의 말씀 분량과 본문을 등록할 수 있습니다.";
             }
 
@@ -1880,6 +1914,7 @@
             if (document.activeElement !== $('setting-group-name')) {
                 $('setting-group-name').value = state.settings.groupName;
             }
+            updateAdminPassageFormUI();
             renderAdminPassageList();
             renderAdminMemberList();
         }
@@ -1936,22 +1971,28 @@
                 return;
             }
 
+            const isWord = state.adminPassageCategory === 'word';
             const todayStr = getLocalDateString();
-            $('admin-passage-list').innerHTML = filtered.map(p => `
+            $('admin-passage-list').innerHTML = filtered.map(p => {
+                const subText = isWord
+                    ? ((p.body || '').trim().split('\n')[0] || '본문 미입력')
+                    : (p.title || '');
+                return `
                 <div class="p-3 rounded-2xl border ${p.date === todayStr ? 'border-sage-400 bg-sage-50/50' : 'border-stone-200/70 bg-stone-50/80'} flex items-center justify-between gap-2">
                     <div class="min-w-0">
                         <div class="flex items-center gap-1.5">
                             <span class="text-[11px] font-bold ${p.date === todayStr ? 'text-sage-700' : 'text-stone-500'}">${p.date}</span>
                             ${p.date === todayStr ? '<span class="text-[10px] bg-sage-600 text-white px-1.5 py-0.5 rounded font-bold">오늘</span>' : ''}
-                            <span class="text-[11px] font-semibold text-warm-700 truncate">${escapeHTML(p.reference)}</span>
+                            <span class="${isWord ? 'text-xs font-bold text-stone-800' : 'text-[11px] font-semibold text-warm-700'} truncate">${escapeHTML(p.reference)}</span>
                         </div>
-                        <p class="text-xs font-bold text-stone-800 truncate mt-0.5">${escapeHTML(p.title)}</p>
+                        <p class="${isWord ? 'text-[11px] text-stone-500' : 'text-xs font-bold text-stone-800'} truncate mt-0.5">${escapeHTML(subText)}</p>
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
                         <button type="button" onclick="editPassageInForm('${p.date}')" class="px-2.5 py-1 rounded-lg bg-white border border-stone-200 text-[11px] font-semibold text-stone-600 hover:bg-stone-100">수정</button>
                         <button type="button" onclick="deletePassage('${p.date}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-[11px] font-semibold text-rose-600 hover:bg-rose-100">삭제</button>
                     </div>
-                </div>`).join('');
+                </div>`;
+            }).join('');
         }
 
         window.editPassageInForm = (dateStr) => {
@@ -1959,6 +2000,7 @@
             const p = sourceMap[dateStr];
             if (!p) return;
             window.setManageMode('single');
+            updateAdminPassageFormUI();
             $('sp-date').value = p.date;
             $('sp-ref').value = p.reference || '';
             $('sp-title').value = p.title || '';
@@ -2120,23 +2162,128 @@
             }
         });
 
+        // .txt 파일 불러오기 (일괄 등록 입력창으로 채우기)
+        $('bulk-file-btn').addEventListener('click', () => $('bulk-file-input').click());
+        $('bulk-file-input').addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                $('bulk-passages-input').value = String(reader.result || '');
+                $('bulk-file-input').value = '';
+                showToast("텍스트 파일을 불러왔습니다. [일괄 등록하기]를 눌러 저장하세요.", "info");
+            };
+            reader.onerror = () => showToast("파일을 읽는 중 오류가 발생했습니다.", "error");
+            reader.readAsText(file, 'utf-8');
+        });
+
+        // 멀티라인 일괄 등록 파서 (절마다 줄바꿈 유지 + 오늘의 말씀 시작일 자동 배정 지원)
+        function parseBulkPassages(raw, isWord, startDateStr) {
+            const lines = raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+            const items = [];
+            let current = null;
+            let autoDate = /^\d{4}-\d{2}-\d{2}$/.test(startDateStr) ? startDateStr : getLocalDateString();
+
+            const flush = () => {
+                if (!current) return;
+                while (current.bodyLines.length && !current.bodyLines[current.bodyLines.length - 1].trim()) {
+                    current.bodyLines.pop();
+                }
+                items.push({
+                    date: current.date,
+                    reference: current.reference,
+                    title: current.title,
+                    body: current.bodyLines.join('\n').trim()
+                });
+                current = null;
+            };
+
+            const dateHeaderRe = /^(\d{4}-\d{2}-\d{2})\s*\|\s*(.+)$/;
+            const wordChapterRe = /^([가-힣]{2,10}\s*\d+(?:\s*[-~]\s*\d+)?\s*(?:장|편))$/;
+
+            for (const rawLine of lines) {
+                const trimmed = rawLine.trim();
+                const dateMatch = trimmed.match(dateHeaderRe);
+
+                if (dateMatch) {
+                    const parts = trimmed.split('|').map(p => p.trim());
+                    if (isWord) {
+                        if (parts[1]) {
+                            flush();
+                            const inlineBody = parts.slice(2).join(' | ').trim();
+                            current = {
+                                date: parts[0],
+                                reference: parts[1],
+                                title: '',
+                                bodyLines: inlineBody ? [inlineBody] : []
+                            };
+                            autoDate = addDays(parts[0], 1);
+                            continue;
+                        }
+                    } else if (parts.length >= 3 && parts[1] && parts[2]) {
+                        flush();
+                        const inlineBody = parts.slice(3).join(' | ').trim();
+                        current = {
+                            date: parts[0],
+                            reference: parts[1],
+                            title: parts[2],
+                            bodyLines: inlineBody ? [inlineBody] : []
+                        };
+                        continue;
+                    }
+                }
+
+                if (isWord && trimmed) {
+                    let refLabel = '';
+                    if (/^#+\s+/.test(trimmed)) {
+                        refLabel = trimmed.replace(/^#+\s+/, '').trim();
+                    } else if (/^\[.+\]$/.test(trimmed)) {
+                        refLabel = trimmed.slice(1, -1).trim();
+                    } else if (wordChapterRe.test(trimmed)) {
+                        refLabel = trimmed;
+                    }
+                    if (refLabel) {
+                        flush();
+                        current = {
+                            date: autoDate,
+                            reference: refLabel,
+                            title: '',
+                            bodyLines: []
+                        };
+                        autoDate = addDays(autoDate, 1);
+                        continue;
+                    }
+                }
+
+                if (current) {
+                    if (!trimmed && current.bodyLines.length === 0) continue;
+                    current.bodyLines.push(trimmed);
+                }
+            }
+            flush();
+            return items;
+        }
+
         // 관리자 말씀 일괄 등록
         $('bulk-passages-save-btn').addEventListener('click', async () => {
             if (!authUser) return;
             const raw = $('bulk-passages-input').value.trim();
             if (!raw) return showToast("등록할 말씀 목록을 입력해 주세요.", "error");
 
-            const items = raw.split('\n').map(l => l.trim()).filter(Boolean).reduce((acc, line) => {
-                const parts = line.split('|').map(p => p.trim());
-                if (parts.length >= 3 && /^\d{4}-\d{2}-\d{2}$/.test(parts[0])) {
-                    acc.push({ date: parts[0], reference: parts[1], title: parts[2], body: parts.slice(3).join(' | ') });
-                }
-                return acc;
-            }, []);
+            const isWord = state.adminPassageCategory === 'word';
+            const startDateStr = $('bulk-start-date').value || getLocalDateString();
+            const items = parseBulkPassages(raw, isWord, startDateStr);
 
-            if (items.length === 0) return showToast("형식을 확인해 주세요: YYYY-MM-DD | 본문 | 제목 | 내용(선택)", "error");
+            if (items.length === 0) {
+                return showToast(
+                    isWord
+                        ? "형식을 확인해 주세요: '마태복음 13장' 또는 '2026-12-21 | 마태복음 13장' 아래에 본문을 입력하세요."
+                        : "형식을 확인해 주세요: YYYY-MM-DD | 본문 | 제목",
+                    "error"
+                );
+            }
 
-            const colName = state.adminPassageCategory === 'word' ? 'word_passages' : 'qt_passages';
+            const colName = isWord ? 'word_passages' : 'qt_passages';
             try {
                 for (let i = 0; i < items.length; i += 400) {
                     const batch = writeBatch(db);
@@ -2144,7 +2291,13 @@
                     await batch.commit();
                 }
                 $('bulk-passages-input').value = '';
-                showToast(`총 ${items.length}일 치 말씀이 등록되었습니다!`);
+                const firstDate = items[0].date;
+                const lastDate = items[items.length - 1].date;
+                showToast(
+                    items.length > 1
+                        ? `총 ${items.length}일 치 말씀이 등록되었습니다! (${firstDate} ~ ${lastDate})`
+                        : `${firstDate} 말씀이 등록되었습니다!`
+                );
             } catch {
                 showToast("일괄 등록 중 오류가 발생했습니다.", "error");
             }
@@ -2155,17 +2308,19 @@
             e.preventDefault();
             if (!authUser) return;
             const date = $('sp-date').value;
-            const colName = state.adminPassageCategory === 'word' ? 'word_passages' : 'qt_passages';
+            const isWord = state.adminPassageCategory === 'word';
+            const colName = isWord ? 'word_passages' : 'qt_passages';
             try {
                 await setDoc(publicDoc(colName, date), {
                     date,
                     reference: $('sp-ref').value.trim(),
-                    title: $('sp-title').value.trim(),
+                    title: isWord ? '' : $('sp-title').value.trim(),
                     body: $('sp-body').value.trim()
                 });
                 showToast(`${date} 말씀이 저장되었습니다.`);
                 e.target.reset();
-                $('sp-date').value = getLocalDateString();
+                // 연속 등록 편의를 위해 다음 날짜로 자동 이동
+                $('sp-date').value = addDays(date, 1);
             } catch {
                 showToast("말씀 저장에 실패했습니다.", "error");
             }
