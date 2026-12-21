@@ -74,7 +74,7 @@
             input, textarea, select { font-size: 14px !important; }
         }
         .header-safe-pt { padding-top: calc(0.75rem + var(--safe-top)); }
-        .safe-pb { padding-bottom: calc(5.8rem + var(--safe-bottom)); }
+        .safe-pb { padding-bottom: calc(6.2rem + var(--safe-bottom)); }
         .nav-safe-pb { padding-bottom: calc(0.6rem + var(--safe-bottom)); }
 
         .thin-scrollbar::-webkit-scrollbar { height: 5px; width: 5px; }
@@ -512,6 +512,36 @@
                     </div>
                 </section>
 
+                <!-- ==================== TAB: 도서 추천 ==================== -->
+                <section id="tab-books" class="hidden space-y-4 animate-fade-up">
+                    <div class="bg-gradient-to-br from-[#2C5B49] via-[#254D3E] to-[#1A392D] text-white rounded-[28px] p-5 shadow-float relative overflow-hidden">
+                        <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
+                        <div class="flex items-center justify-between gap-2 relative z-10">
+                            <div>
+                                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold bg-white/15 backdrop-blur-sm border border-white/10 px-2.5 py-1 rounded-full">
+                                    <span>📚 함께 읽는 책</span>
+                                </span>
+                                <h2 class="text-[19px] font-extrabold mt-2 tracking-tight">도서 추천</h2>
+                                <p class="text-xs text-sage-50/90 mt-0.5">책 제목으로 검색해 표지·가격을 불러오고 추천 이유를 나눠보세요.</p>
+                            </div>
+                            <button type="button" onclick="openBookModal()"
+                                class="shrink-0 px-3.5 py-2.5 rounded-2xl bg-warm-100 hover:bg-warm-50 active:scale-95 text-warm-700 text-xs font-extrabold shadow-sm transition">
+                                + 책 추천하기
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between px-1">
+                        <h3 class="text-sm font-bold text-stone-800 flex items-center gap-1.5">
+                            <span>추천 도서 목록</span>
+                            <span id="books-feed-count" class="inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full bg-sage-100 text-sage-700 text-xs font-extrabold">0</span>
+                        </h3>
+                        <span class="text-[11px] text-stone-400">읽고 싶어요 공감 가능</span>
+                    </div>
+
+                    <div id="books-feed-list" class="space-y-3"></div>
+                </section>
+
                 <!-- ==================== TAB 4: 관리자 메뉴 ==================== -->
                 <section id="tab-admin" class="hidden space-y-5 animate-fade-up">
                     <div class="bg-gradient-to-r from-sage-800 to-sage-700 text-white rounded-[26px] p-4 shadow-float flex items-center justify-between gap-2">
@@ -703,29 +733,36 @@
                 </section>
             </main>
 
-            <!-- 하단 고정 네비게이션 (3개 탭) -->
-            <nav id="bottom-nav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full sm:max-w-md bg-white/95 backdrop-blur-lg border-t border-stone-200/70 px-3 pt-2 nav-safe-pb z-40">
-                <div class="grid grid-cols-3 gap-2">
+            <!-- 하단 고정 네비게이션 (4개 탭) -->
+            <nav id="bottom-nav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full sm:max-w-md bg-white/95 backdrop-blur-lg border-t border-stone-200/70 px-2 pt-2 nav-safe-pb z-40">
+                <div class="grid grid-cols-4 gap-1">
                     <button type="button" onclick="switchTab('today')" data-tab="today"
                         class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-sage-700 bg-sage-50 transition">
                         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>
                         </svg>
-                        <span class="text-[11px] font-bold">오늘의 QT</span>
+                        <span class="text-[10.5px] font-bold">오늘의 QT</span>
                     </button>
                     <button type="button" onclick="switchTab('word')" data-tab="word"
                         class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-stone-400 hover:text-stone-600 transition">
                         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>
                         </svg>
-                        <span class="text-[11px] font-semibold">오늘의 말씀</span>
+                        <span class="text-[10.5px] font-semibold">오늘의 말씀</span>
+                    </button>
+                    <button type="button" onclick="switchTab('books')" data-tab="books"
+                        class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-stone-400 hover:text-stone-600 transition">
+                        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 3.75V16.5L12 14.25 7.5 16.5V3.75m9 0H18A2.25 2.25 0 0120.25 6v12A2.25 2.25 0 0118 20.25H6A2.25 2.25 0 013.75 18V6A2.25 2.25 0 016 3.75h1.5m9 0h-9"/>
+                        </svg>
+                        <span class="text-[10.5px] font-semibold">도서 추천</span>
                     </button>
                     <button type="button" onclick="switchTab('status')" data-tab="status"
                         class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-stone-400 hover:text-stone-600 transition">
                         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/>
                         </svg>
-                        <span class="text-[11px] font-semibold">현황판</span>
+                        <span class="text-[10.5px] font-semibold">현황판</span>
                     </button>
                 </div>
             </nav>
@@ -859,6 +896,74 @@
             </div>
         </div>
 
+        <!-- ==================== 모달 6: 도서 추천 등록/수정 ==================== -->
+        <div id="book-modal" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div class="bg-paper w-full sm:max-w-md rounded-t-[30px] sm:rounded-[28px] px-6 pt-3 pb-7 shadow-2xl animate-sheet-up max-h-[90vh] overflow-y-auto thin-scrollbar space-y-4">
+                <div class="w-10 h-1 bg-stone-200 rounded-full mx-auto mb-2 sm:hidden"></div>
+                <div class="flex items-center justify-between">
+                    <h4 id="book-modal-title" class="text-base font-bold text-stone-800">도서 추천하기</h4>
+                    <button type="button" onclick="closeModal('book-modal')" class="w-8 h-8 rounded-full bg-stone-100 text-stone-500 flex items-center justify-center text-sm font-bold">✕</button>
+                </div>
+
+                <!-- 책 검색 -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-semibold text-stone-600">책 제목 검색 (카카오 책 검색)</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="book-search-input" placeholder="예: 복음의 본질, 은혜의 시..."
+                            class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 focus:outline-none focus:border-sage-600">
+                        <button type="button" id="book-search-btn" onclick="searchBooks()"
+                            class="px-4 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-bold shrink-0 transition">
+                            검색
+                        </button>
+                    </div>
+                    <div id="book-search-results" class="hidden space-y-1.5 max-h-48 overflow-y-auto thin-scrollbar bg-cream rounded-2xl p-2 border border-stone-200/70"></div>
+                </div>
+
+                <!-- 선택된 책 미리보기 -->
+                <div id="book-preview-card" class="hidden flex items-center gap-3 bg-cream rounded-2xl p-3 border border-stone-200/70">
+                    <img id="book-preview-cover" src="" alt="표지" class="w-12 h-16 object-cover rounded-lg bg-stone-200 shrink-0 shadow-sm">
+                    <div class="min-w-0 flex-1">
+                        <p id="book-preview-title" class="text-sm font-bold text-stone-800 truncate"></p>
+                        <p id="book-preview-meta" class="text-[11px] text-stone-500 truncate mt-0.5"></p>
+                        <p id="book-preview-price" class="text-xs font-extrabold text-sage-700 mt-1"></p>
+                    </div>
+                </div>
+
+                <form id="book-submit-form" class="space-y-3">
+                    <input type="hidden" id="book-edit-id">
+                    <input type="hidden" id="book-cover-url">
+                    <input type="hidden" id="book-url">
+                    <input type="hidden" id="book-isbn">
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-600 mb-1">책 제목</label>
+                        <input type="text" id="book-title" required placeholder="검색으로 선택하거나 직접 입력"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 focus:outline-none focus:border-sage-600">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-600 mb-1">저자 / 출판사</label>
+                            <input type="text" id="book-author" placeholder="예: 존 파이퍼 · 생명의말씀사"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 focus:outline-none focus:border-sage-600">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-600 mb-1">가격 (원)</label>
+                            <input type="number" id="book-price" min="0" step="100" placeholder="예: 15000"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 focus:outline-none focus:border-sage-600">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-600 mb-1">추천 이유</label>
+                        <textarea id="book-reason" rows="4" required placeholder="이 책을 모임원들에게 추천하는 이유나 인상 깊었던 구절을 남겨주세요."
+                            class="w-full p-3.5 rounded-xl bg-stone-50 border border-stone-200 resize-none focus:outline-none focus:border-sage-600"></textarea>
+                    </div>
+                    <button type="submit" id="book-submit-btn"
+                        class="w-full py-3 rounded-2xl bg-sage-600 hover:bg-sage-700 active:scale-[0.98] text-white text-sm font-bold shadow-sm transition">
+                        추천 등록하기
+                    </button>
+                </form>
+            </div>
+        </div>
+
         <!-- 토스트 알림 -->
         <div id="toast-container" style="top: calc(1.25rem + var(--safe-top));" class="fixed left-1/2 -translate-x-1/2 z-[60] w-[90%] max-w-sm pointer-events-none flex flex-col items-center gap-2"></div>
     </div>
@@ -924,7 +1029,8 @@
             qtPassages: {},
             wordPassages: {},
             qtEntries: [],
-            wordEntries: []
+            wordEntries: [],
+            bookRecommendations: []
         };
 
         // ------------------------------------------------------------
@@ -1152,7 +1258,7 @@
 
         window.switchTab = (tabName) => {
             state.currentTab = tabName;
-            ['today', 'word', 'status', 'admin'].forEach(t => $(`tab-${t}`).classList.toggle('hidden', t !== tabName));
+            ['today', 'word', 'books', 'status', 'admin'].forEach(t => $(`tab-${t}`).classList.toggle('hidden', t !== tabName));
 
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 const active = btn.dataset.tab === tabName;
@@ -1399,6 +1505,7 @@
                         await deleteCollectionDocs('members');
                         await deleteCollectionDocs('qt_entries');
                         await deleteCollectionDocs('word_entries');
+                        await deleteCollectionDocs('book_recommendations');
                         await deleteCollectionDocs('fcm_tokens');
                         if (scope === 'all') {
                             await deleteCollectionDocs('qt_passages');
@@ -1455,7 +1562,7 @@
         // ------------------------------------------------------------
         // 7. Firebase 초기화 & 실시간 구독
         // ------------------------------------------------------------
-        const loadedFlags = { settings: false, members: false, qtPassages: false, wordPassages: false, qtEntries: false, wordEntries: false };
+        const loadedFlags = { settings: false, members: false, qtPassages: false, wordPassages: false, qtEntries: false, wordEntries: false, bookRecommendations: false };
 
         function checkInitialLoadComplete() {
             if (Object.values(loadedFlags).every(Boolean)) {
@@ -1571,6 +1678,11 @@
             onSnapshot(publicCol('word_entries'), onSnapshotUpdate('wordEntries', (snap) => {
                 state.wordEntries = snap.docs.map(d => ({ id: d.id, ...d.data() }));
             }));
+
+            onSnapshot(publicCol('book_recommendations'), onSnapshotUpdate('bookRecommendations', (snap) => {
+                state.bookRecommendations = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+                    .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+            }));
         }
 
         function updateScreenVisibility() {
@@ -1594,6 +1706,7 @@
 
             if (state.currentTab === 'today') renderTodayTab(me);
             else if (state.currentTab === 'word') renderWordTab(me);
+            else if (state.currentTab === 'books') renderBooksTab(me);
             else if (state.currentTab === 'status') renderStatusTab();
             else if (state.currentTab === 'admin') renderAdminTab();
         }
@@ -2023,6 +2136,244 @@
         // ------------------------------------------------------------
         // 9. 폼 & 날짜 이벤트 리스너
         // ------------------------------------------------------------
+        // ------------------------------------------------------------
+        // 도서 추천 (카카오 책 검색 API 연동 + Firestore 공유)
+        // ------------------------------------------------------------
+        function syncBookPreview() {
+            const title = $('book-title').value.trim();
+            const author = $('book-author').value.trim();
+            const priceVal = Number($('book-price').value || 0);
+            const cover = $('book-cover-url').value.trim();
+            const card = $('book-preview-card');
+            if (!title && !cover) {
+                card.classList.add('hidden');
+                return;
+            }
+            card.classList.remove('hidden');
+            $('book-preview-title').textContent = title || '제목 미입력';
+            $('book-preview-meta').textContent = author || '저자/출판사 미입력';
+            $('book-preview-price').textContent = priceVal > 0 ? `${priceVal.toLocaleString('ko-KR')}원` : '가격 미입력';
+            const img = $('book-preview-cover');
+            if (cover) {
+                img.src = cover;
+                img.classList.remove('hidden');
+            } else {
+                img.src = '';
+                img.classList.add('hidden');
+            }
+        }
+
+        ['book-title', 'book-author', 'book-price'].forEach((id) => {
+            $(id).addEventListener('input', syncBookPreview);
+        });
+
+        window.openBookModal = (bookId = '') => {
+            const existing = bookId ? state.bookRecommendations.find(b => b.id === bookId) : null;
+            $('book-modal-title').textContent = existing ? '도서 추천 수정' : '도서 추천하기';
+            $('book-submit-btn').textContent = existing ? '수정 저장하기' : '추천 등록하기';
+            $('book-edit-id').value = existing ? existing.id : '';
+            $('book-search-input').value = existing ? existing.title : '';
+            $('book-search-results').innerHTML = '';
+            $('book-search-results').classList.add('hidden');
+            $('book-title').value = existing ? existing.title : '';
+            $('book-author').value = existing ? (existing.authors || '') : '';
+            $('book-price').value = existing && existing.price ? existing.price : '';
+            $('book-cover-url').value = existing ? (existing.cover || '') : '';
+            $('book-url').value = existing ? (existing.url || '') : '';
+            $('book-isbn').value = existing ? (existing.isbn || '') : '';
+            $('book-reason').value = existing ? (existing.reason || '') : '';
+            syncBookPreview();
+            $('book-modal').classList.remove('hidden');
+        };
+
+        window.searchBooks = async () => {
+            const q = $('book-search-input').value.trim();
+            if (!q) return showToast("검색할 책 제목을 입력해 주세요.", "error");
+            const btn = $('book-search-btn');
+            const resultsEl = $('book-search-results');
+            btn.disabled = true;
+            btn.textContent = '검색중';
+            resultsEl.classList.remove('hidden');
+            resultsEl.innerHTML = `<p class="text-xs text-stone-400 text-center py-3">도서를 찾는 중...</p>`;
+            try {
+                const resp = await fetch(`/api/book-search?q=${encodeURIComponent(q)}`);
+                const data = await resp.json();
+                if (!resp.ok || !data.ok) {
+                    resultsEl.innerHTML = `<p class="text-xs text-rose-600 text-center py-3">${escapeHTML(data.error || '검색 실패')}</p>`;
+                    return;
+                }
+                const items = Array.isArray(data.items) ? data.items : [];
+                if (items.length === 0) {
+                    resultsEl.innerHTML = `<p class="text-xs text-stone-400 text-center py-3">검색 결과가 없습니다. 아래에 직접 입력해도 됩니다.</p>`;
+                    return;
+                }
+                window.__BOOK_SEARCH_ITEMS__ = items;
+                resultsEl.innerHTML = items.map((item, idx) => {
+                    const meta = [item.authors, item.publisher].filter(Boolean).join(' · ');
+                    const priceStr = item.price ? `${Number(item.price).toLocaleString('ko-KR')}원` : '가격정보 없음';
+                    return `
+                        <button type="button" onclick="selectSearchedBook(${idx})"
+                            class="w-full text-left flex items-center gap-2.5 p-2 rounded-xl bg-white hover:bg-sage-50 border border-stone-200/60 transition">
+                            ${item.cover ? `<img src="${escapeHTML(item.cover)}" alt="" class="w-9 h-12 object-cover rounded shrink-0 bg-stone-100">` : '<div class="w-9 h-12 rounded bg-stone-100 shrink-0"></div>'}
+                            <div class="min-w-0 flex-1">
+                                <p class="text-xs font-bold text-stone-800 truncate">${escapeHTML(item.title)}</p>
+                                <p class="text-[10px] text-stone-500 truncate">${escapeHTML(meta)}</p>
+                                <p class="text-[11px] font-bold text-sage-700 mt-0.5">${priceStr}</p>
+                            </div>
+                        </button>`;
+                }).join('');
+            } catch {
+                resultsEl.innerHTML = `<p class="text-xs text-rose-600 text-center py-3">검색 중 오류가 발생했습니다.</p>`;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '검색';
+            }
+        };
+
+        window.selectSearchedBook = (idx) => {
+            const item = (window.__BOOK_SEARCH_ITEMS__ || [])[idx];
+            if (!item) return;
+            $('book-title').value = item.title || '';
+            $('book-author').value = [item.authors, item.publisher].filter(Boolean).join(' · ');
+            $('book-price').value = item.price ? Number(item.price) : '';
+            $('book-cover-url').value = item.cover || '';
+            $('book-url').value = item.url || '';
+            $('book-isbn').value = item.isbn || '';
+            $('book-search-results').classList.add('hidden');
+            syncBookPreview();
+            showToast("도서 정보가 입력되었습니다. 추천 이유를 적어주세요!", "info");
+        };
+
+        $('book-submit-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!authUser || !state.currentMemberId) return;
+            const me = getCurrentMember();
+            const title = $('book-title').value.trim();
+            const reason = $('book-reason').value.trim();
+            if (!title || !reason) return showToast("책 제목과 추천 이유를 입력해 주세요.", "error");
+
+            const editId = $('book-edit-id').value.trim();
+            const existing = editId ? state.bookRecommendations.find(b => b.id === editId) : null;
+            const docId = existing ? existing.id : `bk_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+            const authors = $('book-author').value.trim();
+            const price = Math.max(0, Number($('book-price').value || 0));
+            const cover = $('book-cover-url').value.trim();
+            const url = $('book-url').value.trim();
+            const isbn = $('book-isbn').value.trim();
+
+            try {
+                await setDoc(publicDoc('book_recommendations', docId), {
+                    title,
+                    authors,
+                    price,
+                    cover,
+                    url,
+                    isbn,
+                    reason,
+                    memberId: existing ? existing.memberId : state.currentMemberId,
+                    memberName: existing ? existing.memberName : (me?.name || '모임원'),
+                    createdAt: existing ? existing.createdAt : new Date().toISOString(),
+                    updatedAt: new Date().toISOString(),
+                    likes: Array.isArray(existing?.likes) ? existing.likes : []
+                });
+                window.closeModal('book-modal');
+                showToast(existing ? "도서 추천이 수정되었습니다." : "도서 추천이 등록되었습니다! 📚");
+                if (!existing) {
+                    sendPushNotification({ type: 'qt', preview: `[도서추천] ${title} - ${reason}` });
+                }
+            } catch {
+                showToast("도서 추천 저장에 실패했습니다.", "error");
+            }
+        });
+
+        window.toggleBookLike = async (bookId) => {
+            if (!authUser || !state.currentMemberId) return;
+            const book = state.bookRecommendations.find(b => b.id === bookId);
+            if (!book) return;
+            const likes = Array.isArray(book.likes) ? [...book.likes] : [];
+            const idx = likes.indexOf(state.currentMemberId);
+            idx >= 0 ? likes.splice(idx, 1) : likes.push(state.currentMemberId);
+            try {
+                await updateDoc(publicDoc('book_recommendations', bookId), { likes });
+            } catch {
+                showToast("공감 반영에 실패했습니다.", "error");
+            }
+        };
+
+        window.deleteBookRecommendation = (bookId) => {
+            const book = state.bookRecommendations.find(b => b.id === bookId);
+            if (!book) return;
+            openConfirmModal({
+                title: `'${book.title}' 추천을 삭제할까요?`,
+                desc: '삭제된 도서 추천 글은 복구할 수 없습니다.',
+                buttonText: '삭제하기',
+                onConfirm: async () => {
+                    if (!authUser) return;
+                    try {
+                        await deleteDoc(publicDoc('book_recommendations', bookId));
+                        showToast("도서 추천이 삭제되었습니다.", "info");
+                    } catch {
+                        showToast("삭제에 실패했습니다.", "error");
+                    }
+                }
+            });
+        };
+
+        function renderBooksTab(me) {
+            const list = state.bookRecommendations || [];
+            $('books-feed-count').textContent = list.length;
+            const container = $('books-feed-list');
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-paper rounded-[26px] p-8 text-center border border-dashed border-stone-300/80">
+                        <p class="text-sm font-bold text-stone-600">아직 추천된 도서가 없습니다</p>
+                        <p class="text-xs text-stone-400 mt-1">오른쪽 위 [책 추천하기]를 눌러 첫 번째 책을 공유해 보세요!</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(book => {
+                const authorMember = state.members.find(m => m.id === book.memberId);
+                const recommender = authorMember ? authorMember.name : (book.memberName || '모임원');
+                const isMine = book.memberId === me.id;
+                const likes = Array.isArray(book.likes) ? book.likes : [];
+                const iLiked = likes.includes(me.id);
+                const priceText = book.price ? `${Number(book.price).toLocaleString('ko-KR')}원` : '가격 미등록';
+
+                return `
+                    <article class="bg-paper rounded-[26px] p-4 shadow-soft border ${isMine ? 'border-sage-200 ring-1 ring-sage-100' : 'border-stone-200/70'} space-y-3">
+                        <div class="flex gap-3.5">
+                            ${book.cover
+                                ? `<img src="${escapeHTML(book.cover)}" alt="${escapeHTML(book.title)}" class="w-16 h-24 object-cover rounded-xl bg-stone-100 shrink-0 shadow-sm border border-stone-200/60">`
+                                : `<div class="w-16 h-24 rounded-xl bg-stone-100 text-stone-400 flex items-center justify-center text-xs font-bold shrink-0">NO IMG</div>`}
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center justify-between gap-1.5">
+                                    <span class="text-xs font-extrabold text-sage-700 bg-sage-50 px-2 py-0.5 rounded-md">${priceText}</span>
+                                    <span class="text-[11px] text-stone-400 truncate">추천 ${escapeHTML(recommender)}</span>
+                                </div>
+                                <h4 class="text-[15px] font-extrabold text-stone-800 leading-snug mt-1.5 line-clamp-2">${escapeHTML(book.title)}</h4>
+                                ${book.authors ? `<p class="text-[11px] text-stone-500 truncate mt-0.5">${escapeHTML(book.authors)}</p>` : ''}
+                                ${book.url ? `<a href="${escapeHTML(book.url)}" target="_blank" rel="noopener noreferrer" class="inline-block text-[11px] text-warm-700 font-bold hover:underline mt-1">서점 정보 보기 →</a>` : ''}
+                            </div>
+                        </div>
+                        <p class="text-[13.5px] text-stone-700 leading-[1.68] whitespace-pre-line bg-cream/80 rounded-2xl p-3.5">${escapeHTML(book.reason || '')}</p>
+                        <div class="flex items-center justify-between pt-0.5">
+                            <button type="button" onclick="toggleBookLike('${book.id}')"
+                                class="px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition active:scale-90 ${iLiked ? 'bg-sage-600 text-white shadow-sm' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'}">
+                                <span>📚</span>
+                                <span>읽고 싶어요</span>
+                                <span>${likes.length}</span>
+                            </button>
+                            ${(isMine || state.isAdminUnlocked) ? `
+                                <div class="flex items-center gap-1.5">
+                                    ${isMine ? `<button type="button" onclick="openBookModal('${book.id}')" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold transition">수정</button>` : ''}
+                                    <button type="button" onclick="deleteBookRecommendation('${book.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">삭제</button>
+                                </div>` : ''}
+                        </div>
+                    </article>`;
+            }).join('');
+        }
+
         $('login-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!authUser) return;
