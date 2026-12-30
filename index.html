@@ -637,6 +637,19 @@
                                     <label class="block text-xs font-semibold text-stone-600 mb-1">날짜</label>
                                     <input type="date" id="sp-date" required class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 focus:outline-none focus:border-sage-600">
                                 </div>
+                                <div id="sp-ocr-group" class="bg-sage-50/70 border border-sage-200/80 rounded-2xl p-3 space-y-2">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-xs font-bold text-sage-800">📷 사진으로 자동 채우기</span>
+                                        <input type="file" id="sp-image-input" accept="image/*" class="hidden">
+                                        <button type="button" id="sp-image-btn"
+                                            class="px-3 py-1.5 rounded-xl bg-sage-600 hover:bg-sage-700 active:scale-95 text-white text-xs font-bold transition shrink-0">
+                                            사진 선택
+                                        </button>
+                                    </div>
+                                    <p id="sp-image-status" class="text-[11px] text-sage-700/80 leading-relaxed">
+                                        날짜는 위에서 선택한 날짜로 유지되며, 제목·성경 본문 범위·성경 본문(해설 제외)만 자동으로 채웁니다. 워터마크가 있는 경우 저장 전 한 번 더 확인해 주세요.
+                                    </p>
+                                </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-stone-600 mb-1">성경 본문 범위</label>
                                     <input type="text" id="sp-ref" required placeholder="예: 시편 23:1-6" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 focus:outline-none focus:border-sage-600">
@@ -1293,6 +1306,8 @@
         function updateAdminPassageFormUI() {
             const isWord = state.adminPassageCategory === 'word';
             $('sp-title-group').classList.toggle('hidden', isWord);
+            const ocrGroup = $('sp-ocr-group');
+            if (ocrGroup) ocrGroup.classList.toggle('hidden', isWord);
             $('sp-title').required = !isWord;
             $('sp-ref').placeholder = isWord ? '예: 마태복음 13장' : '예: 시편 23:1-6';
             $('sp-body').placeholder = isWord
@@ -2651,6 +2666,57 @@
                 );
             } catch {
                 showToast("일괄 등록 중 오류가 발생했습니다.", "error");
+            }
+        });
+
+        // 관리자 QT 사진 첨부 → 제목 / 성경 본문 범위 / 성경 본문 자동 채우기 (날짜는 선택된 날짜 유지)
+        $('sp-image-btn').addEventListener('click', () => $('sp-image-input').click());
+        $('sp-image-input').addEventListener('change', async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const btn = $('sp-image-btn');
+            const statusEl = $('sp-image-status');
+            btn.disabled = true;
+            btn.textContent = '분석 중...';
+            statusEl.textContent = '사진에서 제목과 성경 본문(해설 제외)을 추출하고 있습니다...';
+            statusEl.className = 'text-[11px] text-sage-700 font-semibold leading-relaxed';
+
+            try {
+                const dataUrl = await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(String(reader.result || ''));
+                    reader.onerror = () => reject(new Error('파일을 읽지 못했습니다.'));
+                    reader.readAsDataURL(file);
+                });
+
+                const resp = await fetch('/api/parse-qt-image', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        imageBase64: dataUrl,
+                        mimeType: file.type || 'image/jpeg'
+                    })
+                });
+                const result = await resp.json();
+                if (!resp.ok || !result.ok) {
+                    throw new Error(result.error || '사진 분석에 실패했습니다.');
+                }
+
+                if (result.reference) $('sp-ref').value = result.reference;
+                if (result.title) $('sp-title').value = result.title;
+                if (result.body) $('sp-body').value = result.body;
+
+                statusEl.textContent = '자동 입력이 완료되었습니다! 워터마크로 인한 오탈자가 없는지 확인한 뒤 [말씀 저장하기]를 눌러 주세요.';
+                statusEl.className = 'text-[11px] text-emerald-700 font-bold leading-relaxed';
+                showToast('사진에서 말씀이 채워졌습니다. 확인 후 저장해 주세요!');
+            } catch (err) {
+                statusEl.textContent = `오류: ${err.message || '사진 분석 중 문제가 발생했습니다.'}`;
+                statusEl.className = 'text-[11px] text-rose-600 font-semibold leading-relaxed';
+                showToast(err.message || '사진 분석에 실패했습니다.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '사진 선택';
+                $('sp-image-input').value = '';
             }
         });
 
